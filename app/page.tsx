@@ -44,6 +44,7 @@ const API_BASE = (process.env.NEXT_PUBLIC_AUTOCLIP_API_URL || "").trim().replace
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export default function Home() {
+  const [apiKey, setApiKey] = useState("");
   const [campaignUrl, setCampaignUrl] = useState("");
   const [campaignTitle, setCampaignTitle] = useState("");
   const [brief, setBrief] = useState("");
@@ -87,7 +88,7 @@ export default function Home() {
       }
       const response = await fetch(`${API_BASE}/campaigns/inspect`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-API-Key": apiKey },
         body: JSON.stringify({
           url: campaignUrl,
           title: campaignTitle || null,
@@ -148,7 +149,7 @@ export default function Home() {
       let latest: ClipJob | null = null;
       for (let attempt = 0; attempt < 1800; attempt += 1) {
         await wait(3000);
-        const statusResponse = await fetch(`${API_BASE}/ai/clip/${encodeURIComponent(jobId)}`, { cache: "no-store" });
+        const statusResponse = await fetch(`${API_BASE}/ai/clip/${encodeURIComponent(jobId)}`, { cache: "no-store", headers: { "X-API-Key": apiKey } });
         if (!statusResponse.ok) throw new Error("Lost connection while checking job progress.");
         latest = (await statusResponse.json()) as ClipJob;
         setJob(latest);
@@ -198,7 +199,7 @@ export default function Home() {
     setClipLoading(true);
     try {
       const query = new URLSearchParams({ source: "youtube", url: videoUrl, start, end });
-      const response = await fetch(`${API_BASE}/clip?${query.toString()}`, { method: "POST" });
+      const response = await fetch(`${API_BASE}/clip?${query.toString()}`, { method: "POST", headers: { "X-API-Key": apiKey } });
       if (!response.ok) throw new Error("The clipping request failed.");
       const data = await response.json();
       setClipStatus("Your clip is ready.");
@@ -235,11 +236,16 @@ export default function Home() {
               <div className="rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-xs text-slate-400">
                 API endpoint: <span className="break-all text-slate-300">{API_BASE || "Not configured — set NEXT_PUBLIC_AUTOCLIP_API_URL"}</span>
               </div>
+              <div className="space-y-2">
+                <label className="field-label" htmlFor="api-key">Private backend API key</label>
+                <input id="api-key" className="field" type="password" autoComplete="off" placeholder="Paste the key configured on your VPS" value={apiKey} onChange={(event) => setApiKey(event.target.value)} />
+                <p className="text-xs leading-5 text-slate-500">Kept in this page's memory only; it is not saved to Vercel or browser storage. Required to use your private backend.</p>
+              </div>
               <div className="space-y-2"><label className="field-label" htmlFor="campaign-url">Campaign URL <span className="text-violet-300">*</span></label><input id="campaign-url" className="field" type="url" required placeholder="https://whop.com/…" value={campaignUrl} onChange={(event) => setCampaignUrl(event.target.value)} /></div>
               <div className="space-y-2"><label className="field-label" htmlFor="campaign-title">Campaign name <span className="font-normal text-slate-500">optional</span></label><input id="campaign-title" className="field" placeholder="e.g. Creator campaign — November" value={campaignTitle} onChange={(event) => setCampaignTitle(event.target.value)} /></div>
               <div className="space-y-2"><label className="field-label" htmlFor="campaign-brief">Campaign brief and rules <span className="font-normal text-slate-500">required for campaign-aware clipping</span></label><textarea id="campaign-brief" className="field min-h-32 resize-y" placeholder="Paste deliverables, hooks, required mentions, prohibited claims, video length, and other campaign rules…" value={brief} onChange={(event) => setBrief(event.target.value)} /></div>
               <div className="space-y-2"><label className="field-label" htmlFor="source-urls">Authorized source video links <span className="font-normal text-slate-500">one URL per line</span></label><textarea id="source-urls" className="field min-h-24 resize-y" placeholder="https://…&#10;https://…" value={sourceUrls} onChange={(event) => setSourceUrls(event.target.value)} /></div>
-              <button className="primary-button w-full sm:w-auto" type="submit" disabled={campaignLoading || !campaignUrl.trim()}>{campaignLoading ? "Checking campaign…" : "Review campaign details"} <span aria-hidden="true">↗</span></button>
+              <button className="primary-button w-full sm:w-auto" type="submit" disabled={campaignLoading || !campaignUrl.trim() || !apiKey.trim()}>{campaignLoading ? "Checking campaign…" : "Review campaign details"} <span aria-hidden="true">↗</span></button>
               {campaignError && <p role="alert" className="text-sm text-rose-300">{campaignError}</p>}
             </form>
 
