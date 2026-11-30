@@ -188,7 +188,7 @@ export default function Home() {
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <div className="mini-stat"><strong>9:16</strong><span>Vertical format</span></div>
                 <div className="mini-stat"><strong>AI</strong><span>Moment selection</span></div>
-                <div className="mini-stat"><strong>ASS</strong><span>Animated captions</span></div>
+                <div className="mini-stat"><strong>CAPTIONS</strong><span>Animated subtitles</span></div>
                 <div className="mini-stat"><strong>MP4</strong><span>Clip export</span></div>
               </div>
             </div>
