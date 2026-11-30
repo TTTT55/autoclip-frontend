@@ -78,6 +78,13 @@ export default function Home() {
     setCopyDrafts({});
     setCampaignLoading(true);
     try {
+      if (!API_BASE) {
+        throw new Error("AutoClip backend URL is not configured. Set NEXT_PUBLIC_AUTOCLIP_API_URL in your frontend hosting environment to your deployed backend URL, then redeploy.");
+      }
+      const health = await fetch(`${API_BASE}/health`, { method: "GET", cache: "no-store" });
+      if (!health.ok) {
+        throw new Error(`AutoClip backend responded with HTTP ${health.status}. Check the backend deployment and API URL.`);
+      }
       const response = await fetch(`${API_BASE}/campaigns/inspect`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -95,7 +102,13 @@ export default function Home() {
       }
       setInspection(payload as CampaignInspection);
     } catch (error) {
-      setCampaignError(error instanceof Error ? error.message : "Could not reach the AutoClip API.");
+      const message = error instanceof Error ? error.message : "Unknown network error.";
+      const isBrowserNetworkError = error instanceof TypeError;
+      setCampaignError(
+        isBrowserNetworkError
+          ? `Could not reach the AutoClip backend at ${API_BASE || "(API URL not configured)"}. This usually means the backend URL is missing/incorrect, the API is offline, or its CORS configuration does not allow this frontend domain. Check NEXT_PUBLIC_AUTOCLIP_API_URL and AUTOCLIP_CORS_ORIGINS.`
+          : message
+      );
     } finally {
       setCampaignLoading(false);
     }
@@ -218,7 +231,10 @@ export default function Home() {
               <div><p className="eyebrow">01 / CAMPAIGN INTAKE</p><h2 className="mt-2 text-2xl font-semibold text-white">Start with a campaign</h2><p className="mt-2 text-sm leading-6 text-slate-400">Add a campaign link, its rules, and source material you are authorized to use.</p></div>
               <div className="icon-tile">✳</div>
             </div>
-            <form onSubmit={inspectCampaign} className="space-y-4">
+                        <form onSubmit={inspectCampaign} className="space-y-4">
+              <div className="rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-xs text-slate-400">
+                API endpoint: <span className="break-all text-slate-300">{API_BASE || "Not configured — set NEXT_PUBLIC_AUTOCLIP_API_URL"}</span>
+              </div>
               <div className="space-y-2"><label className="field-label" htmlFor="campaign-url">Campaign URL <span className="text-violet-300">*</span></label><input id="campaign-url" className="field" type="url" required placeholder="https://whop.com/…" value={campaignUrl} onChange={(event) => setCampaignUrl(event.target.value)} /></div>
               <div className="space-y-2"><label className="field-label" htmlFor="campaign-title">Campaign name <span className="font-normal text-slate-500">optional</span></label><input id="campaign-title" className="field" placeholder="e.g. Creator campaign — November" value={campaignTitle} onChange={(event) => setCampaignTitle(event.target.value)} /></div>
               <div className="space-y-2"><label className="field-label" htmlFor="campaign-brief">Campaign brief and rules <span className="font-normal text-slate-500">required for campaign-aware clipping</span></label><textarea id="campaign-brief" className="field min-h-32 resize-y" placeholder="Paste deliverables, hooks, required mentions, prohibited claims, video length, and other campaign rules…" value={brief} onChange={(event) => setBrief(event.target.value)} /></div>
