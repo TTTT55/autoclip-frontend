@@ -35,7 +35,7 @@ body {
 }
 .eyebrow { color: #a99adf; font-size: 10px; font-weight: 700; letter-spacing: .16em; }
 .icon-tile { display: grid; height: 42px; width: 42px; flex: none; place-items: center; border: 1px solid rgba(190,170,255,.2); border-radius: 13px; background: rgba(158,130,240,.1); color: #c4b5fd; font-size: 20px; }
-.field-label { display: block; margin: 0; color: #c7c9d5; font-size: 12px; font-weight: 600; }
+.field-label { display: block; margin: 0 0 -8px; color: #c7c9d5; font-size: 12px; font-weight: 600; }
 .field {
   width: 100%;
   min-width: 0;
