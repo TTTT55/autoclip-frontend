@@ -239,7 +239,7 @@ export default function Home() {
               <div className="space-y-2">
                 <label className="field-label" htmlFor="api-key">Private backend API key</label>
                 <input id="api-key" className="field" type="password" autoComplete="off" placeholder="Paste the key configured on your VPS" value={apiKey} onChange={(event) => setApiKey(event.target.value)} />
-                <p className="text-xs leading-5 text-slate-500">Kept in this page's memory only; it is not saved to Vercel or browser storage. Required to use your private backend.</p>
+                <p className="text-xs leading-5 text-slate-500">Kept in this page&apos;s memory only; it is not saved to Vercel or browser storage. Required to use your private backend.</p>
               </div>
               <div className="space-y-2"><label className="field-label" htmlFor="campaign-url">Campaign URL <span className="text-violet-300">*</span></label><input id="campaign-url" className="field" type="url" required placeholder="https://whop.com/…" value={campaignUrl} onChange={(event) => setCampaignUrl(event.target.value)} /></div>
               <div className="space-y-2"><label className="field-label" htmlFor="campaign-title">Campaign name <span className="font-normal text-slate-500">optional</span></label><input id="campaign-title" className="field" placeholder="e.g. Creator campaign — November" value={campaignTitle} onChange={(event) => setCampaignTitle(event.target.value)} /></div>
