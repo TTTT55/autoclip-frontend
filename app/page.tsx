@@ -40,7 +40,7 @@ type CopyDraft = {
   note: string;
 };
 
-const API_BASE = (process.env.NEXT_PUBLIC_AUTOCLIP_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+const API_BASE = (process.env.NEXT_PUBLIC_AUTOCLIP_API_URL || "").trim().replace(/\/$/, "");
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export default function Home() {
